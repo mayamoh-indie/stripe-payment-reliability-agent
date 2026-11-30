@@ -1,0 +1,22 @@
+rules:
+  - id: no-dynamic-python-execution
+    languages: [python]
+    severity: ERROR
+    message: Do not execute untrusted Python code.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+  - id: no-disabled-tls-verification
+    languages: [python]
+    severity: ERROR
+    message: Do not disable TLS certificate verification.
+    pattern-either:
+      - pattern: httpx.Client(..., verify=False, ...)
+      - pattern: httpx.AsyncClient(..., verify=False, ...)
+      - pattern: httpx.get(..., verify=False, ...)
+      - pattern: httpx.post(..., verify=False, ...)
+  - id: no-global-stripe-key
+    languages: [python]
+    severity: ERROR
+    message: Use per-request sandbox keys; no global Stripe credential mutation.
+    pattern: stripe.api_key = $KEY

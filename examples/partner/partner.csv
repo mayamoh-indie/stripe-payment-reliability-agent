@@ -1,0 +1,7 @@
+transaction_id,currency,amount_minor,kind
+sim_001,usd,1000,capture
+sim_002,usd,2400,capture
+sim_004,usd,-300,refund
+sim_005,usd,500,capture
+sim_006,usd,700,capture
+sim_006,usd,700,capture

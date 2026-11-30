@@ -1,0 +1,21 @@
+{
+  "source": "synthetic_legacy_export",
+  "month": "2026-10",
+  "as_of": "2026-11-03T00:00:00Z",
+  "complete": true,
+  "source_row_count": 2,
+  "controls": {
+    "acct_demo_standard": {
+      "events": 1,
+      "input_tokens": 1000000,
+      "output_tokens": 500000,
+      "usage_minor_cad": 600
+    },
+    "acct_demo_pro": {
+      "events": 1,
+      "input_tokens": 2000000,
+      "output_tokens": 1000000,
+      "usage_minor_cad": 900
+    }
+  }
+}

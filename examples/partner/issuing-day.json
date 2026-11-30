@@ -1,0 +1,26 @@
+{
+  "source": "synthetic_partner_fixture",
+  "day": "2026-11-01",
+  "complete": true,
+  "row_count": 3,
+  "rows": [
+    {
+      "transaction_id": "ipi_demo_capture",
+      "currency": "usd",
+      "amount_minor": 1000,
+      "kind": "capture"
+    },
+    {
+      "transaction_id": "ipi_demo_refund",
+      "currency": "usd",
+      "amount_minor": -200,
+      "kind": "refund"
+    },
+    {
+      "transaction_id": "ipi_demo_missing",
+      "currency": "cad",
+      "amount_minor": 400,
+      "kind": "capture"
+    }
+  ]
+}

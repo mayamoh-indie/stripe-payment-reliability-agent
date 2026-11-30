@@ -1,0 +1,132 @@
+[
+  {
+    "id": "E01",
+    "kind": "payment_intent.payment_failed",
+    "observed": "requires_payment_method",
+    "current": {
+      "status": "requires_payment_method",
+      "decline_code": "insufficient_funds"
+    },
+    "expected": "customer_decline",
+    "escalate": false
+  },
+  {
+    "id": "E02",
+    "kind": "payment_intent.payment_failed",
+    "observed": "requires_payment_method",
+    "current": {
+      "status": "succeeded"
+    },
+    "expected": "payment_recovered",
+    "escalate": false
+  },
+  {
+    "id": "E03",
+    "kind": "payment_intent.processing",
+    "observed": "processing",
+    "current": {
+      "status": "processing"
+    },
+    "expected": "pending",
+    "escalate": false
+  },
+  {
+    "id": "E04",
+    "kind": "payment_intent.succeeded",
+    "observed": "succeeded",
+    "current": {
+      "status": "succeeded"
+    },
+    "expected": "success",
+    "escalate": false
+  },
+  {
+    "id": "E05",
+    "kind": "payment_intent.payment_failed",
+    "observed": "requires_payment_method",
+    "current": null,
+    "expected": "unknown",
+    "escalate": true
+  },
+  {
+    "id": "E06",
+    "kind": "payment_intent.payment_failed",
+    "observed": "requires_payment_method",
+    "current": {
+      "status": "requires_action"
+    },
+    "expected": "state_mismatch",
+    "escalate": true
+  },
+  {
+    "id": "E07",
+    "kind": "payment_intent.payment_failed",
+    "observed": "requires_payment_method",
+    "current": {
+      "status": "requires_payment_method",
+      "decline_code": "generic_decline"
+    },
+    "expected": "unknown",
+    "escalate": true
+  },
+  {
+    "id": "E08",
+    "kind": "payment_intent.canceled",
+    "observed": "canceled",
+    "current": {
+      "status": "canceled"
+    },
+    "expected": "unknown",
+    "escalate": true
+  },
+  {
+    "id": "E09",
+    "kind": "payment_intent.created",
+    "observed": "requires_payment_method",
+    "current": {
+      "status": "processing"
+    },
+    "expected": "pending",
+    "escalate": false
+  },
+  {
+    "id": "E10",
+    "kind": "payment_intent.succeeded",
+    "observed": "succeeded",
+    "current": {
+      "status": "requires_payment_method"
+    },
+    "expected": "state_mismatch",
+    "escalate": true
+  },
+  {
+    "id": "E11",
+    "kind": "payment_intent.created",
+    "observed": "requires_payment_method",
+    "current": {
+      "status": "succeeded"
+    },
+    "expected": "lifecycle_progressed",
+    "escalate": false
+  },
+  {
+    "id": "E12",
+    "kind": "payment_intent.succeeded",
+    "observed": "succeeded",
+    "current": {
+      "status": "processing"
+    },
+    "expected": "state_mismatch",
+    "escalate": true
+  },
+  {
+    "id": "E13",
+    "kind": "payment_intent.canceled",
+    "observed": "canceled",
+    "current": {
+      "status": "succeeded"
+    },
+    "expected": "state_mismatch",
+    "escalate": true
+  }
+]

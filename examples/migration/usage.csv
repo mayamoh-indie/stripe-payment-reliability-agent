@@ -1,0 +1,3 @@
+legacy_usage_id,legacy_customer,occurred_at,input_tokens,output_tokens,price_version
+legacy_u_001,legacy_c_standard,2026-10-01T12:00:00Z,1000000,500000,2026-01
+legacy_u_002,legacy_c_pro,2026-10-02T12:00:00Z,2000000,1000000,2026-01
