@@ -1,0 +1,8 @@
+{
+  "source": "synthetic_ai_usage",
+  "usage_id": "usage_demo_001",
+  "account_id": "acct_demo_standard",
+  "occurred_at": "2026-11-01T12:00:00Z",
+  "input_tokens": 1000000,
+  "output_tokens": 500000
+}

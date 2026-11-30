@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+coverage.xml
+junit.xml
+
+.env.*
+!.env.example
+.ruff_cache/
+.hypothesis/
+.coverage
+reports/
+
+/dashboard-evidence/

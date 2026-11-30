@@ -1,0 +1,20 @@
+# Optional trusted network overlay. Existing n8n must be attached separately.
+services:
+  worker:
+    networks:
+      default: {}
+      n8n_bridge: {}
+  ops:
+    networks:
+      default: {}
+      n8n_bridge:
+        aliases: [stripe-reliability-ops]
+  agent:
+    networks:
+      default: {}
+      n8n_bridge:
+        aliases: [stripe-reliability-agent]
+networks:
+  n8n_bridge:
+    external: true
+    name: ${RELIABILITY_N8N_NETWORK:-stripe-reliability-n8n}

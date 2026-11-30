@@ -1,0 +1,3 @@
+legacy_customer,account_id,plan,currency
+legacy_c_standard,acct_demo_standard,standard,cad
+legacy_c_pro,acct_demo_pro,pro,cad

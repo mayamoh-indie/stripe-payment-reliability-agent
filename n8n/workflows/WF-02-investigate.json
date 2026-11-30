@@ -1,0 +1,243 @@
+{
+  "name": "WF-02 Manual evidence investigation",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stripe-investigate",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "bb28c98d-8f41-4cd1-b41b-071be6bef100",
+      "name": "Investigation request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "bb28c98d-8f41-4cd1-b41b-071be6bef102"
+    },
+    {
+      "parameters": {
+        "jsCode": "const id = $input.first().json.body?.event_id;\nconst valid = typeof id === 'string' && /^evt_[A-Za-z0-9_]{1,128}$/.test(id);\nreturn [{json: valid ? {valid:true,event_id:id} : {valid:false,status:400,body:{error:'invalid event ID'}}}];"
+      },
+      "id": "bb28c98d-8f41-4cd1-b41b-071be6bef101",
+      "name": "Validate ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://stripe-reliability-agent:8001/internal/investigate/' + $json.event_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "sendCredentialsOnCrossOriginRedirect": false,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "bb28c98d-8f41-4cd1-b41b-071be6bef103",
+      "name": "Read-only investigation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -80
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bb28c98d-8f41-4cd1-b41b-071be6bef110",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bb28c98d-8f41-4cd1-b41b-071be6bef104",
+      "name": "Valid event ID?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst expected = $('Validate ID').first().json.event_id;\nif (r.statusCode === 200 && r.body && typeof r.body === 'object' && !Array.isArray(r.body) && r.body.event_id === expected && typeof r.body.classification === 'string') return [{json:{status:200,body:r.body}}];\nconst errors = {400:'invalid event ID',404:'event not found',503:'investigation unavailable'};\nconst status = [400,404,503].includes(r.statusCode) ? r.statusCode : 502;\nreturn [{json:{status,body:{error:errors[status] || 'investigation unavailable'}}}];"
+      },
+      "id": "bb28c98d-8f41-4cd1-b41b-071be6bef105",
+      "name": "Normalize response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{status:502,body:{error:'investigation unavailable'}}}];"
+      },
+      "id": "bb28c98d-8f41-4cd1-b41b-071be6bef106",
+      "name": "Upstream unavailable",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "bb28c98d-8f41-4cd1-b41b-071be6bef107",
+      "name": "Return response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "Investigation request": {
+      "main": [
+        [
+          {
+            "node": "Validate ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate ID": {
+      "main": [
+        [
+          {
+            "node": "Valid event ID?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid event ID?": {
+      "main": [
+        [
+          {
+            "node": "Read-only investigation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read-only investigation": {
+      "main": [
+        [
+          {
+            "node": "Normalize response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upstream unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize response": {
+      "main": [
+        [
+          {
+            "node": "Return response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upstream unavailable": {
+      "main": [
+        [
+          {
+            "node": "Return response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

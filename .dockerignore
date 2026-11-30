@@ -1,0 +1,17 @@
+.git
+.env*
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.hypothesis
+.coverage*
+*.pem
+*.key
+*.log
+junit.xml
+coverage.xml
+reports
+tests
+
+dashboard-evidence

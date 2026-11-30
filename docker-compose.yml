@@ -1,0 +1,97 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: reliability
+      POSTGRES_DB: reliability
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a local password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reliability -d reliability"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build: .
+    environment:
+      DATABASE_URL: "host=db dbname=reliability user=reliability password=${POSTGRES_PASSWORD:?set a local password}"
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:?set sandbox CLI signing secret}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?set a random internal token}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  worker:
+    profiles: ["dispatch"]
+    build: .
+    command: ["python", "-m", "app.worker"]
+    environment:
+      DATABASE_URL: "host=db dbname=reliability user=reliability password=${POSTGRES_PASSWORD:?set a local password}"
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+  agent:
+    profiles: ["agent"]
+    build: .
+    command: ["uvicorn", "app.agent_api:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      DATABASE_URL: "${AGENT_DATABASE_URL:-host=db dbname=reliability user=reliability password=${POSTGRES_PASSWORD}}"
+      AGENT_API_TOKEN: ${AGENT_API_TOKEN:-}
+      STRIPE_DIAGNOSTIC_KEY: ${STRIPE_DIAGNOSTIC_KEY:-}
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+  ops:
+    profiles: ["ops"]
+    build: .
+    command: ["uvicorn", "app.operations:app", "--host", "0.0.0.0", "--port", "8002"]
+    environment:
+      DATABASE_URL: "${OPS_DATABASE_URL:-host=db dbname=reliability user=reliability password=${POSTGRES_PASSWORD}}"
+      OPS_API_TOKEN: ${OPS_API_TOKEN:-}
+      STRIPE_DIAGNOSTIC_KEY: ${STRIPE_DIAGNOSTIC_KEY:-}
+      ENABLE_DISCORD: ${ENABLE_DISCORD:-0}
+      ENABLE_GITLAB: ${ENABLE_GITLAB:-0}
+    ports:
+      - "127.0.0.1:8002:8002"
+    depends_on:
+      db:
+        condition: service_healthy
+  notifier:
+    profiles: ["notify"]
+    build: .
+    command: ["python", "-m", "app.notify"]
+    environment:
+      DATABASE_URL: "${NOTIFIER_DATABASE_URL:-host=db dbname=reliability user=reliability password=${POSTGRES_PASSWORD}}"
+      ENABLE_DISCORD: ${ENABLE_DISCORD:-0}
+      ENABLE_GITLAB: ${ENABLE_GITLAB:-0}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      GITLAB_PROJECT_ID: ${GITLAB_PROJECT_ID:-}
+      GITLAB_INCIDENT_TOKEN: ${GITLAB_INCIDENT_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+  dashboard:
+    profiles: ["dashboard"]
+    build: .
+    command: ["uvicorn", "app.dashboard:app", "--host", "0.0.0.0", "--port", "8003"]
+    environment:
+      DATABASE_URL: ${DASHBOARD_DATABASE_URL:-}
+      DASHBOARD_TOKEN: ${DASHBOARD_TOKEN:-}
+      DASHBOARD_CANDIDATE_SHA: ${DASHBOARD_CANDIDATE_SHA:-}
+      DASHBOARD_EVIDENCE_DIR: /evidence
+    ports:
+      - "127.0.0.1:8003:8003"
+    volumes:
+      - ./dashboard-evidence:/evidence:ro
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:
